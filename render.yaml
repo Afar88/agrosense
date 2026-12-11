@@ -3,9 +3,8 @@ services:
     name: agrosense-api
     runtime: node
     plan: free
-    rootDir: backend
-    buildCommand: npm install --include=dev && npm run build
-    startCommand: npm start
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node backend/dist/server.js
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV

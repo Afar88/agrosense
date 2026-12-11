@@ -8,10 +8,14 @@ Built for **Zura Hack: Beta Edition** — Social impact track with an AI-agent c
 
 ## Live demo
 
-- Frontend: _deployment link goes here_
-- API: _deployment link goes here_
+- Frontend: https://agrosense-black.vercel.app
+- API: https://agrosense-api-mfod.onrender.com/api/health
 
 Use the **Judge demo inputs** on the crop-check panel. They load labelled crop images and realistic farmer notes without needing a farm visit.
+
+| Desktop | Mobile |
+|---|---|
+| ![AgroSense desktop demo](docs/desktop-home.png) | ![AgroSense mobile demo](docs/mobile-home.png) |
 
 ## The problem
 

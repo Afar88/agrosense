@@ -8,6 +8,12 @@ AgroSense is a voice-and-photo crop clinic that gives smallholder farmers local-
 
 **Social impact**, with a strong AI-and-agents core.
 
+## Links
+
+- Live app: https://agrosense-black.vercel.app
+- Public repository: https://github.com/Afar88/agrosense
+- API health check: https://agrosense-api-mfod.onrender.com/api/health
+
 ## Problem
 
 Crop loss often begins as a small leaf lesion, insect colony, or yellowing pattern. Many smallholder farmers cannot identify the cause early enough, extension officers are scarce, and informal advice disappears in chat threads. Waiting, guessing, or spraying the wrong chemical can cost income and create safety risks.
@@ -42,6 +48,13 @@ The first beneficiaries are smallholder farmers and extension officers working w
 ## Design
 
 The interface is mobile-first, low-text, and task-oriented: evidence, language, analyze, act. The result hierarchy emphasizes urgency and immediate action, not technical jargon. The officer queue is intentionally simple so the workflow can be understood in under two minutes.
+
+## Production validation
+
+- Backend health check returns `ok: true` and `aiConfigured: true`.
+- Production cross-origin analysis from the deployed frontend origin succeeds.
+- Tomato image + Pidgin text smoke test returned live Gemini triage (`gemini-3.5-flash-lite`) with safety guidance and escalation advice.
+- Backend tests: 3/3 passing; production frontend/backend builds pass.
 
 ## Pitch / demo
 
