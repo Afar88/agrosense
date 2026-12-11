@@ -42,6 +42,20 @@ describe('AgroSense API', () => {
     expect(body.diagnosis.safetyNote).toContain('Do not mix chemicals');
   });
 
+  it('rate limits repeated analysis requests', async () => {
+    delete process.env.GEMINI_API_KEY;
+    const app = createApp();
+    const init = {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ language: 'english', text: 'maize leaf spots' })
+    };
+    for (let index = 0; index < 20; index += 1) {
+      expect((await request(app, '/api/analyze', init)).status).toBe(200);
+    }
+    expect((await request(app, '/api/analyze', init)).status).toBe(429);
+  });
+
   it('stores and updates escalation cases', async () => {
     const app = createApp();
     const diagnosis = fallbackDiagnosis({ language: 'english', text: 'tomato disease' });

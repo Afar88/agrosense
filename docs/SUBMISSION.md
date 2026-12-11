@@ -40,6 +40,7 @@ The first beneficiaries are smallholder farmers and extension officers working w
 
 - Live mobile-first web app.
 - Backend multimodal AI integration with server-side key isolation.
+- Demo endpoint rate limits and request-size validation to reduce public API abuse.
 - Strict JSON validation and safe fallback behavior.
 - Demo image samples with attribution.
 - Extension queue with case references and statuses.
@@ -62,7 +63,7 @@ The ready-to-upload 61-second demo video is `docs/agrosense-zurahack-demo.mp4`; 
 
 ## Provenance and AI-tool credit
 
-All project code was written during Zura Hack: Beta Edition, 7–20 December 2026. Open-source libraries and public demo assets are credited in the README and sample attribution file. Google Gemini is used for multimodal analysis. Devin/Cognition AI assisted with implementation and documentation.
+All project code was written during Zura Hack: Beta Edition, 7–20 December 2026. Open-source libraries and public demo assets are credited in the README and sample attribution file. Google Gemini is used for multimodal analysis. ElevenLabs generated the demo voiceover. Devin/Cognition AI assisted with implementation, testing, video capture, and documentation.
 
 ## Known prototype limits
 

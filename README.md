@@ -64,6 +64,7 @@ Important boundaries:
 
 - The browser never sees the Gemini API key.
 - Uploaded evidence is analyzed transiently; the demo queue stores the text diagnosis/case metadata, not the image or audio payload.
+- Public demo endpoints are rate-limited to reduce abuse of the shared AI key.
 - The escalation queue is intentionally in-memory for the hackathon prototype. A production deployment would use authenticated officer accounts and a durable database.
 
 ## Repository layout
@@ -131,7 +132,7 @@ A ready-to-upload 61-second demo video and draft X caption are in `docs/DEMO_SCR
 - Demo crop images are labelled samples from Wikimedia Commons; see `frontend/public/samples/ATTRIBUTION.md`.
 - AgroSense is a triage prototype, not a replacement for agronomists, extension officers, veterinarians, doctors, or pesticide labels.
 - Open-source libraries include React, Vite, Express, Zod, TypeScript, and Vitest.
-- AI services/tools: Google Gemini for multimodal analysis; Devin/Cognition AI assisted with implementation, testing, and documentation during the hackathon.
+- AI services/tools: Google Gemini for multimodal analysis; ElevenLabs for the demo voiceover; Devin/Cognition AI assisted with implementation, testing, video capture, and documentation during the hackathon.
 - Sample farmer notes are fictional. Do not upload private personal data to the public demo.
 
 ## Hackathon provenance

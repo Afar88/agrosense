@@ -1,4 +1,5 @@
 import express from 'express';
+import type { RequestHandler } from 'express';
 import { analyzeRequestSchema, caseStatusSchema } from './types.js';
 import { analyzeWithGemini } from './gemini.js';
 import { fallbackDiagnosis } from './fallback.js';
@@ -6,6 +7,21 @@ import { createCase, listCases, updateCaseStatus } from './store.js';
 
 export function createApp() {
   const app = express();
+  const rateWindows = new Map<string, number[]>();
+  const rateLimit = (name: string, limit: number, windowMs: number): RequestHandler => (req, res, next) => {
+    const key = `${name}:${req.ip ?? req.socket.remoteAddress ?? 'unknown'}`;
+    const now = Date.now();
+    const hits = (rateWindows.get(key) ?? []).filter((time) => now - time < windowMs);
+    if (hits.length >= limit) {
+      res.status(429).json({ ok: false, error: 'Too many demo requests. Please wait a few minutes and try again.' });
+      return;
+    }
+    hits.push(now);
+    rateWindows.set(key, hits);
+    next();
+  };
+
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '16mb' }));
 
   app.use((req, res, next) => {
@@ -20,7 +36,7 @@ export function createApp() {
     res.json({ ok: true, aiConfigured: Boolean(process.env.GEMINI_API_KEY), service: 'agrosense' });
   });
 
-  app.post('/api/analyze', async (req, res) => {
+  app.post('/api/analyze', rateLimit('analyze', 20, 10 * 60 * 1000), async (req, res) => {
     const parsed = analyzeRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid request' });
 
@@ -35,7 +51,7 @@ export function createApp() {
     }
   });
 
-  app.post('/api/cases', (req, res) => {
+  app.post('/api/cases', rateLimit('cases', 60, 60 * 60 * 1000), (req, res) => {
     const { diagnosis, language, location, farmerNote } = req.body ?? {};
     if (!diagnosis || typeof language !== 'string') return res.status(400).json({ ok: false, error: 'A diagnosis and language are required.' });
     const item = createCase({ diagnosis, language, location, farmerNote });
