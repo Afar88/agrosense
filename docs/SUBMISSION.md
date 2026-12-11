@@ -57,7 +57,8 @@ The interface is mobile-first, low-text, and task-oriented: evidence, language, 
 - Tomato image + Pidgin text smoke test returned live Gemini triage (`gemini-3.5-flash-lite`) with safety guidance and escalation advice.
 - Cassava voice-note smoke test returned the correct crop/issue plus a non-empty transcript.
 - Hausa output smoke test returned localized Hausa guidance.
-- Backend tests: 4/4 passing; production frontend/backend builds pass; high-severity dependency audit is clean.
+- Backend tests: 5/5 passing, including the CORS allowlist regression test; production frontend/backend builds pass; root/backend/frontend dependency audits are clean.
+- Production API CORS is restricted to the deployed frontend origin rather than wildcard access.
 
 ## Pitch / demo
 

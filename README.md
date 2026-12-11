@@ -140,9 +140,11 @@ Without `GEMINI_API_KEY`, the backend still runs and returns clearly labelled of
 Current validation commands:
 
 ```bash
-npm test       # backend API/fallback/escalation tests + TypeScript test compile
-npm run build  # backend and frontend production builds
-npm audit      # dependency vulnerability check
+npm test                                                   # backend API/fallback/escalation/CORS tests + TypeScript test compile
+npm run build                                              # backend and frontend production builds
+npm audit                                                  # root dependency audit
+(cd backend && npm audit)                                  # backend dependency audit
+(cd frontend && npm audit)                                 # frontend dependency audit
 ```
 
 The deployed production smoke test is documented in `docs/SUBMISSION.md` after deployment.
