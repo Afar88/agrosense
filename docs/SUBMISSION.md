@@ -1,0 +1,59 @@
+# Zura Hack submission — AgroSense
+
+## One-sentence pitch
+
+AgroSense is a voice-and-photo crop clinic that gives smallholder farmers local-language first-response guidance and escalates uncertain crop cases to human extension officers.
+
+## Track
+
+**Social impact**, with a strong AI-and-agents core.
+
+## Problem
+
+Crop loss often begins as a small leaf lesion, insect colony, or yellowing pattern. Many smallholder farmers cannot identify the cause early enough, extension officers are scarce, and informal advice disappears in chat threads. Waiting, guessing, or spraying the wrong chemical can cost income and create safety risks.
+
+## Solution
+
+AgroSense accepts a crop photo, voice note, or typed description and returns structured triage:
+
+- likely crop and issue;
+- confidence and urgency;
+- immediate containment actions;
+- prevention steps;
+- uncertainty and a useful follow-up question;
+- chemical-safety boundaries;
+- escalation into a referenceable extension-officer queue.
+
+It supports English, Nigerian Pidgin, Hausa, Yoruba, and Igbo. If the AI service or network is unavailable, the app returns clearly labelled conservative offline guidance rather than fake confidence.
+
+## Impact
+
+The first beneficiaries are smallholder farmers and extension officers working with limited connectivity and limited time. The impact path is earlier detection, fewer wrong treatments, better prioritization of expert attention, and less crop loss. The product is not a replacement for agronomists; it makes their limited time more visible and better allocated.
+
+## Execution
+
+- Live mobile-first web app.
+- Backend multimodal AI integration with server-side key isolation.
+- Strict JSON validation and safe fallback behavior.
+- Demo image samples with attribution.
+- Extension queue with case references and statuses.
+- Backend tests, production build validation, and dependency audit.
+
+## Design
+
+The interface is mobile-first, low-text, and task-oriented: evidence, language, analyze, act. The result hierarchy emphasizes urgency and immediate action, not technical jargon. The officer queue is intentionally simple so the workflow can be understood in under two minutes.
+
+## Pitch / demo
+
+See `docs/DEMO_SCRIPT.md` for the two-minute video script.
+
+## Provenance and AI-tool credit
+
+All project code was written during Zura Hack: Beta Edition, 7–20 December 2026. Open-source libraries and public demo assets are credited in the README and sample attribution file. Google Gemini is used for multimodal analysis. Devin/Cognition AI assisted with implementation and documentation.
+
+## Known prototype limits
+
+- The escalation queue is in-memory demo storage, not a production database.
+- Officer authentication and organization permissions are not implemented yet.
+- The model provides triage, not a certified diagnosis.
+- Audio quality, crop diversity, and regional language quality need field testing with agronomists and farmers.

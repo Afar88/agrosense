@@ -1,0 +1,65 @@
+import { describe, expect, it, beforeEach } from 'vitest';
+import { createApp } from '../src/app.js';
+import { fallbackDiagnosis } from '../src/fallback.js';
+import { clearCases } from '../src/store.js';
+import type { AddressInfo } from 'node:net';
+
+async function request(app: ReturnType<typeof createApp>, path: string, init?: RequestInit) {
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once('listening', resolve));
+  const port = (server.address() as AddressInfo).port;
+  try {
+    return await fetch(`http://127.0.0.1:${port}${path}`, init);
+  } finally {
+    server.close();
+  }
+}
+
+describe('AgroSense API', () => {
+  beforeEach(() => clearCases());
+
+  it('rejects an empty analysis request', async () => {
+    const response = await request(createApp(), '/api/analyze', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ language: 'english' })
+    });
+    expect(response.status).toBe(400);
+  });
+
+  it('returns safe offline triage without a Gemini key', async () => {
+    delete process.env.GEMINI_API_KEY;
+    const response = await request(createApp(), '/api/analyze', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ language: 'english', text: 'my maize leaves have brown spots' })
+    });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.ok).toBe(true);
+    expect(body.diagnosis.offlineFallback).toBe(true);
+    expect(body.diagnosis.crop).toBe('maize');
+    expect(body.diagnosis.safetyNote).toContain('Do not mix chemicals');
+  });
+
+  it('stores and updates escalation cases', async () => {
+    const app = createApp();
+    const diagnosis = fallbackDiagnosis({ language: 'english', text: 'tomato disease' });
+    const created = await request(app, '/api/cases', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ diagnosis, language: 'english', farmerNote: 'half the bed affected' })
+    });
+    expect(created.status).toBe(201);
+    const createdBody = await created.json();
+    expect(createdBody.case.id).toMatch(/^AG-/);
+
+    const updated = await request(app, `/api/officer/cases/${createdBody.case.id}/status`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ status: 'under-review' })
+    });
+    expect(updated.status).toBe(200);
+    expect((await updated.json()).case.status).toBe('under-review');
+  });
+});

@@ -1,0 +1,98 @@
+import { diagnosisSchema, type AnalyzeRequest, type Diagnosis } from './types.js';
+import { fallbackDiagnosis } from './fallback.js';
+
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+
+export async function analyzeWithGemini(request: AnalyzeRequest, apiKey: string): Promise<Diagnosis> {
+  let lastError: unknown;
+  for (const model of MODELS) {
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts: buildParts(request) }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (!response.ok) throw new Error(`Gemini ${response.status}: ${await response.text()}`);
+      const payload = await response.json() as any;
+      const text = payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text ?? '').join('') ?? '';
+      const parsed = parseJsonObject(text);
+      return diagnosisSchema.parse({ ...parsed, offlineFallback: false, model });
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  console.warn('Gemini analysis failed', lastError instanceof Error ? lastError.message : lastError);
+  return fallbackDiagnosis(request, 'The live AI model could not be reached or did not return a valid result');
+}
+
+function buildParts(request: AnalyzeRequest): Array<Record<string, unknown>> {
+  const parts: Array<Record<string, unknown>> = [{ text: prompt(request) }];
+  if (request.image) {
+    parts.push({ inline_data: { mime_type: request.image.mimeType, data: request.image.data } });
+  }
+  if (request.audio) {
+    parts.push({ inline_data: { mime_type: request.audio.mimeType, data: request.audio.data } });
+  }
+  return parts;
+}
+
+function prompt(request: AnalyzeRequest): string {
+  return `You are AgroSense, a cautious agricultural triage assistant for Nigerian smallholder farmers.
+
+Analyze the supplied crop photo, voice note and/or farmer note. Return only a JSON object matching this exact shape:
+{
+  "crop": string,
+  "issue": string,
+  "confidence": number 0-100,
+  "urgency": "low"|"medium"|"high"|"emergency",
+  "summary": string,
+  "immediateActions": string[2-6],
+  "prevention": string[2-6],
+  "escalationRecommended": boolean,
+  "escalationReason": string,
+  "uncertainty": string,
+  "safetyNote": string,
+  "followUpQuestion": string|null,
+  "language": string,
+  "transcript": string|null
+}
+
+Rules:
+- Write the user-facing fields in ${request.language}; if the language is pidgin, use clear Nigerian Pidgin.
+- Do not claim certainty. Use "consistent with", "possible", or "likely" unless the evidence is exceptionally clear.
+- If the input is not a crop or is too unclear, say so, use low confidence, and recommend retaking the photo or extension review.
+- Give practical low-cost steps a smallholder can take, but never invent exact pesticide doses. For chemicals, say to follow the product label and local extension guidance.
+- Do not advise open burning. Say to remove and destroy or dispose of heavily diseased material safely according to local guidance.
+- Consider spread, urgency, plant stage and food safety. Escalate severe, fast-spreading, unclear, or high-value crop cases.
+- If audio is present, transcribe the farmer's relevant words into transcript.
+- Keep each action concise enough for a phone screen.
+
+Farmer note: ${request.text?.trim() || '(none)'}
+Location/context: ${request.location?.trim() || '(not provided)'}`;
+}
+
+function parseJsonObject(text: string): Record<string, unknown> {
+  const trimmed = text.trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+  const parse = (value: string): Record<string, unknown> => {
+    const parsed = JSON.parse(value) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Model did not return a JSON object');
+    return parsed as Record<string, unknown>;
+  };
+  try {
+    return parse(trimmed);
+  } catch {
+    const start = trimmed.indexOf('{');
+    const end = trimmed.lastIndexOf('}');
+    if (start >= 0 && end > start) return parse(trimmed.slice(start, end + 1));
+    throw new Error('Model did not return JSON');
+  }
+}
