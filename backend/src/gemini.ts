@@ -25,13 +25,41 @@ export async function analyzeWithGemini(request: AnalyzeRequest, apiKey: string)
       const payload = await response.json() as any;
       const text = payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text ?? '').join('') ?? '';
       const parsed = parseJsonObject(text);
-      return diagnosisSchema.parse({ ...parsed, offlineFallback: false, model });
+      const diagnosis = diagnosisSchema.parse({ ...parsed, offlineFallback: false, model });
+      if (request.audio && !diagnosis.transcript) {
+        diagnosis.transcript = await transcribeAudio(request, apiKey, model).catch(() => null);
+      }
+      return diagnosis;
     } catch (error) {
       lastError = error;
     }
   }
   console.warn('Gemini analysis failed', lastError instanceof Error ? lastError.message : lastError);
   return fallbackDiagnosis(request, 'The live AI model could not be reached or did not return a valid result');
+}
+
+async function transcribeAudio(request: AnalyzeRequest, apiKey: string, model: string): Promise<string | null> {
+  if (!request.audio) return null;
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-goog-api-key': apiKey
+    },
+    body: JSON.stringify({
+      contents: [{
+        parts: [
+          { text: 'Transcribe the farmer\'s relevant spoken words in this audio. Return only the transcript text, with no labels or explanation.' },
+          { inline_data: { mime_type: request.audio.mimeType, data: request.audio.data } }
+        ]
+      }],
+      generationConfig: { temperature: 0 }
+    })
+  });
+  if (!response.ok) return null;
+  const payload = await response.json() as any;
+  const text = payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text ?? '').join('').trim() ?? '';
+  return text ? text.slice(0, 1200) : null;
 }
 
 function buildParts(request: AnalyzeRequest): Array<Record<string, unknown>> {
