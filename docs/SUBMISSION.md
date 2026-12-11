@@ -55,7 +55,9 @@ The interface is mobile-first, low-text, and task-oriented: evidence, language, 
 - Backend health check returns `ok: true` and `aiConfigured: true`.
 - Production cross-origin analysis from the deployed frontend origin succeeds.
 - Tomato image + Pidgin text smoke test returned live Gemini triage (`gemini-3.5-flash-lite`) with safety guidance and escalation advice.
-- Backend tests: 3/3 passing; production frontend/backend builds pass.
+- Cassava voice-note smoke test returned the correct crop/issue plus a non-empty transcript.
+- Hausa output smoke test returned localized Hausa guidance.
+- Backend tests: 4/4 passing; production frontend/backend builds pass; high-severity dependency audit is clean.
 
 ## Pitch / demo
 

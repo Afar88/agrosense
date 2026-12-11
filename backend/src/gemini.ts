@@ -73,7 +73,7 @@ Rules:
 - Give practical low-cost steps a smallholder can take, but never invent exact pesticide doses. For chemicals, say to follow the product label and local extension guidance.
 - Do not advise open burning. Say to remove and destroy or dispose of heavily diseased material safely according to local guidance.
 - Consider spread, urgency, plant stage and food safety. Escalate severe, fast-spreading, unclear, or high-value crop cases.
-- If audio is present, transcribe the farmer's relevant words into transcript.
+- If audio is present, transcript must be a non-empty string, never null: transcribe the farmer's relevant words as closely as possible, even if imperfect.
 - Keep each action concise enough for a phone screen.
 
 Farmer note: ${request.text?.trim() || '(none)'}
