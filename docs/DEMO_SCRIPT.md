@@ -1,37 +1,43 @@
-# AgroSense two-minute demo script
+# AgroSense demo video
 
-Target length: 1 minute 45 seconds.
+Final video: `docs/agrosense-zurahack-demo.mp4` — **61 seconds**, under the Zura two-minute maximum.
 
-## 0:00–0:15 — problem
+## Final voiceover transcript
 
-“Small crop problems become big losses when a farmer cannot identify them early. Extension officers are scarce, and advice in WhatsApp chats gets lost. AgroSense is a crop clinic in your pocket: send a leaf photo or voice note, receive practical local-language next steps, and escalate uncertain cases to a human officer.”
+> Crop problems become big losses when farmers cannot identify them early. AgroSense is a pocket crop clinic.
+>
+> A farmer uploads a leaf photo, voice note, or short description, then chooses a local language.
+>
+> The evidence goes through the secure AgroSense backend, so the browser never exposes the AI key.
+>
+> The result is structured triage, not just a disease name. It shows urgency, confidence, immediate actions, prevention, uncertainty, and chemical safety guidance in Nigerian Pidgin. Notice that AgroSense says possible rather than pretending certainty.
+>
+> If human review is needed, one tap creates a case reference. The officer sees the crop, issue, language, and status, so the case does not disappear inside a chat thread.
+>
+> AgroSense helps farmers act earlier while keeping extension experts in the loop.
 
-## 0:15–0:35 — input
+## Recorded flow
 
-Open the live app.
+1. Open the live production app.
+2. Enter the crop-check section.
+3. Load the labelled **Tomato target spots** sample.
+4. Select **Nigerian Pidgin**.
+5. Analyze the image and farmer note with live Gemini multimodal triage.
+6. Show urgency, confidence, immediate actions, prevention, uncertainty, and chemical-safety guidance.
+7. Send the result to the extension queue.
+8. Open the officer queue and move the case to under review.
+9. Close on the responsible-AI principles.
 
-“Here is the farmer view. I can upload a crop photo, record a voice note, or type a short note. For the demo, I load a labelled tomato sample. I choose Nigerian Pidgin because the answer should be understandable to the farmer.”
+## Draft X caption — not posted yet
 
-Click **Tomato target spots**, choose **Pidgin**.
+```text
+AgroSense helps smallholder farmers act before crop damage spreads.
 
-## 0:35–1:05 — AI triage
+Upload a leaf photo or voice note, get local-language next steps, and escalate uncertain cases to extension officers.
 
-Click **Analyze crop evidence**.
+Live demo: https://agrosense-black.vercel.app
 
-“AgroSense sends the evidence to the backend, not directly to a browser key. The model returns structured triage: crop, possible issue, confidence, urgency, immediate actions, prevention, uncertainty and safety guidance. Notice it says possible — it does not pretend certainty — and it does not invent pesticide doses.”
+#zurahack @zura_hack
+```
 
-Scroll through result.
-
-## 1:05–1:30 — escalation
-
-Click **Send to extension queue**.
-
-“If the problem is unclear or spreading, the farmer needs a person. AgroSense creates a case reference. The farmer can share the summary on WhatsApp, but the case also enters the officer queue.”
-
-Open **demo queue**.
-
-“The officer sees the crop, issue, urgency, farmer note and status. They can move it from new to under review or answered, so the case does not disappear inside chat history.”
-
-## 1:30–1:45 — close
-
-“AgroSense is built for low-bandwidth reality: multimodal input, local-language output, explicit uncertainty, chemical-safety boundaries, offline fallback, and human escalation. It helps farmers act earlier while keeping experts in the loop.”
+The video must still be posted publicly on X by the entrant with `#zurahack` and `@zura_hack`; this repository only stores the ready-to-upload asset and draft caption.

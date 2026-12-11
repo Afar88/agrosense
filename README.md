@@ -124,7 +124,7 @@ The deployed production smoke test is documented in `docs/SUBMISSION.md` after d
 6. Click **Send to extension queue**.
 7. Open **demo queue** and move the case to `under-review` or `answered`.
 
-A scripted two-minute video plan is in `docs/DEMO_SCRIPT.md`.
+A ready-to-upload 61-second demo video and draft X caption are in `docs/DEMO_SCRIPT.md` and `docs/agrosense-zurahack-demo.mp4`.
 
 ## Data, content, and credits
 

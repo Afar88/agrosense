@@ -58,7 +58,7 @@ The interface is mobile-first, low-text, and task-oriented: evidence, language, 
 
 ## Pitch / demo
 
-See `docs/DEMO_SCRIPT.md` for the two-minute video script.
+The ready-to-upload 61-second demo video is `docs/agrosense-zurahack-demo.mp4`; the transcript and draft X caption are in `docs/DEMO_SCRIPT.md`. The X post itself is still pending entrant approval/publication.
 
 ## Provenance and AI-tool credit
 
