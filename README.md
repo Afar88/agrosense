@@ -1,3 +1,32 @@
+# How to test in 2 minutes
+
+## Live judge test
+
+1. Open https://agrosense-black.vercel.app.
+2. Click **Run a crop check** or scroll to **Crop check**.
+3. Under **Judge demo inputs**, choose **Tomato target spots**.
+4. Select **Pidgin** in the language grid.
+5. Click **Analyze crop evidence** and confirm the result shows crop/issue, urgency, confidence, immediate actions, prevention steps, uncertainty, and a chemical-safety note.
+6. Click **Send to extension queue**, then **Open demo queue** and confirm an `AG-` case appears.
+
+Expected result: a cautious Pidgin/local-language tomato leaf-spot triage appears without exposing any API key in the browser. If the live AI service is unavailable, the app must show clearly labelled offline fallback guidance rather than failing silently.
+
+## Local verification
+
+Requirements: Node.js 20+.
+
+```bash
+npm ci
+(cd backend && npm ci)
+(cd frontend && npm ci)
+npm run build
+npm test
+```
+
+Optional live-AI local run: copy `backend/.env.example` to `backend/.env`, add a Gemini key, run `npm run dev:backend`, then run `npm run dev:frontend` in another terminal. Without a key, the backend intentionally returns labelled offline triage.
+
+---
+
 # AgroSense
 
 **Send a leaf photo or voice note. Know what to do before crop damage spreads.**
@@ -81,7 +110,9 @@ docs/             hackathon submission assets
 Requirements: Node.js 20+.
 
 ```bash
-npm install
+npm ci
+(cd backend && npm ci)
+(cd frontend && npm ci)
 cp backend/.env.example backend/.env   # optional for offline mode; add GEMINI_API_KEY for live AI
 npm run build
 npm test

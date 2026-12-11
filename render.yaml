@@ -3,7 +3,7 @@ services:
     name: agrosense-api
     runtime: node
     plan: free
-    buildCommand: npm ci --include=dev && npm run build
+    buildCommand: npm --prefix backend ci --include=dev && npm --prefix backend run build
     startCommand: node backend/dist/server.js
     healthCheckPath: /api/health
     envVars:
@@ -12,4 +12,4 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: CORS_ORIGIN
-        sync: false
+        value: https://agrosense-black.vercel.app

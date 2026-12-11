@@ -56,6 +56,24 @@ describe('AgroSense API', () => {
     expect((await request(app, '/api/analyze', init)).status).toBe(429);
   });
 
+  it('reflects only configured browser origins', async () => {
+    process.env.CORS_ORIGIN = 'https://agrosense-black.vercel.app';
+    try {
+      const app = createApp();
+      const allowed = await request(app, '/api/health', {
+        headers: { origin: 'https://agrosense-black.vercel.app' }
+      });
+      expect(allowed.headers.get('access-control-allow-origin')).toBe('https://agrosense-black.vercel.app');
+
+      const denied = await request(app, '/api/health', {
+        headers: { origin: 'https://evil.example' }
+      });
+      expect(denied.headers.get('access-control-allow-origin')).toBeNull();
+    } finally {
+      delete process.env.CORS_ORIGIN;
+    }
+  });
+
   it('stores and updates escalation cases', async () => {
     const app = createApp();
     const diagnosis = fallbackDiagnosis({ language: 'english', text: 'tomato disease' });

@@ -24,8 +24,19 @@ export function createApp() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '16mb' }));
 
+  const configuredOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173,http://127.0.0.1:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.use((req, res, next) => {
-    res.setHeader('access-control-allow-origin', process.env.CORS_ORIGIN ?? '*');
+    const requestOrigin = req.headers.origin;
+    if (configuredOrigins.includes('*')) {
+      res.setHeader('access-control-allow-origin', '*');
+    } else if (requestOrigin && configuredOrigins.includes(requestOrigin)) {
+      res.setHeader('access-control-allow-origin', requestOrigin);
+      res.setHeader('vary', 'Origin');
+    }
     res.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
     res.setHeader('access-control-allow-headers', 'content-type');
     if (req.method === 'OPTIONS') return res.sendStatus(204);
