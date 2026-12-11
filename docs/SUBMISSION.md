@@ -62,7 +62,7 @@ The interface is mobile-first, low-text, and task-oriented: evidence, language, 
 
 ## Pitch / demo
 
-The ready-to-upload 61-second demo video is `docs/agrosense-zurahack-demo.mp4`; the transcript and draft X caption are in `docs/DEMO_SCRIPT.md`. The X post itself is still pending entrant approval/publication.
+The 61-second demo video is `docs/agrosense-zurahack-demo.mp4`; the transcript and caption source are in `docs/DEMO_SCRIPT.md`. Public demo post: https://x.com/aviehub/status/2131357508404928774. The project was submitted in the Zura workspace on 11 December 2026 in the Social impact track.
 
 ## Provenance and AI-tool credit
 
