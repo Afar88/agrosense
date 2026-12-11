@@ -1,4 +1,5 @@
-# How to test in 2 minutes
+How to test in 2 minutes
+========================
 
 ## Live judge test
 
