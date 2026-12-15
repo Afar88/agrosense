@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroSense — crop triage from a leaf photo or voice note</title>
+<meta name="description" content="AgroSense is a crop triage agent built for the mobile web for smallholder farmers. Send a leaf photo or voice note, get local-language next steps, and escalate uncertain cases to extension officers. Built for Zura Hack: Beta Edition.">
+<meta property="og:title" content="AgroSense — Zura Hack: Beta Edition">
+<meta property="og:description" content="Send a leaf photo or voice note. Know what to do before crop damage spreads.">
+<meta property="og:image" content="https://afar88.github.io/agrosense/img/desktop-home.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4ecdb; --paper2:#ebe0c8; --ink:#2a2017; --ink2:#5b4b3a;
+  --soil:#4a3423; --rust:#b4502a; --leaf:#3d6b2c; --leaf2:#dfe8c9; --sun:#e5b33f;
+  --line:rgba(74,52,35,.16);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:hidden;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 34px}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 20px}
+.mono{font-family:"Space Mono",ui-monospace,monospace}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(30px,6vw,50px);font-weight:700}
+h3{font-size:21px;font-weight:700}
+p{margin:0 0 1em}
+.tag{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--rust)}
+.tag::before{content:"";width:22px;height:2px;background:currentColor}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:rgba(244,236,219,.93);backdrop-filter:blur(6px);border-bottom:2px solid var(--ink)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font:900 20px/1 "Fraunces",serif;text-decoration:none}
+.brand i{width:30px;height:30px;border-radius:50% 0 50% 0;background:var(--leaf);display:block;transform:rotate(-8deg);box-shadow:inset -5px -5px 0 rgba(0,0,0,.15)}
+.bar nav{display:none;gap:22px;font:700 13px/1 "Space Mono",monospace;text-transform:uppercase}
+.bar nav a{text-decoration:none}
+.bar nav a:hover{color:var(--rust)}
+.bar .cta{font:700 13px/1 "Space Mono",monospace;text-decoration:none;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:4px;white-space:nowrap}
+
+/* hero */
+.hero{padding:44px 0 56px;position:relative}
+.hero-grid{display:grid;gap:40px}
+.hero h1{font-size:clamp(40px,10vw,84px);font-weight:900;margin:18px 0 20px}
+.hero h1 em{font-style:normal;color:var(--leaf);background:linear-gradient(transparent 62%,rgba(229,179,63,.55) 62%)}
+.lede{font-size:19px;color:var(--ink2);max-width:600px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 18px;border:2px solid var(--ink);border-radius:6px;font:700 14px/1.1 "Space Mono",monospace;text-decoration:none;background:var(--paper);box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn.primary{background:var(--leaf);color:#fff}
+.btn.sun{background:var(--sun)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font:400 13px/1.4 "Space Mono",monospace;color:var(--ink2)}
+.meta b{color:var(--ink)}
+.phone-stage{position:relative;max-width:340px;margin:0 auto;width:100%}
+.phone{border:10px solid var(--ink);border-radius:34px;overflow:hidden;background:var(--ink);box-shadow:14px 14px 0 var(--leaf2),14px 14px 0 2px var(--ink);transform:rotate(2deg)}
+.phone img{width:100%;height:auto}
+.label{position:absolute;background:#fffaf0;border:2px solid var(--ink);padding:8px 10px;font:700 12px/1.25 "Space Mono",monospace;border-radius:4px;max-width:170px}
+.label::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--rust);border:2px solid var(--ink)}
+.l1{left:-8px;top:-16px;transform:rotate(-4deg)} .l1::after{right:-8px;top:-7px}
+.l2{right:-8px;bottom:-14px;transform:rotate(3deg)} .l2::after{left:-8px;top:-7px}
+
+/* sections */
+section{padding:64px 0;border-top:2px solid var(--ink)}
+.head{display:grid;gap:14px;margin-bottom:34px;max-width:760px}
+.head p{color:var(--ink2);font-size:18px;margin:0}
+.problem{background:var(--soil);color:var(--paper);background-image:none}
+.problem .tag{color:var(--sun)}
+.problem .head p{color:#e6d9bf}
+.pgrid{display:grid;gap:16px}
+.pcard{border:1.5px dashed rgba(244,236,219,.45);border-radius:8px;padding:20px}
+.pcard .mono{color:var(--sun);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.pcard h3{margin:8px 0 8px;color:#fff}
+.pcard p{color:#e6d9bf;margin:0}
+.note{margin-top:26px;padding:16px 18px;border-left:5px solid var(--sun);background:rgba(255,255,255,.06);color:#f4ecdb}
+
+.steps{display:grid;gap:16px;counter-reset:s}
+.step{background:#fffaf0;border:2px solid var(--ink);border-radius:8px;padding:22px;position:relative}
+.step .n{font:700 13px/1 "Space Mono",monospace;color:var(--rust)}
+.step h3{margin:10px 0 8px}
+.step p{margin:0;color:var(--ink2)}
+.flow{margin-top:26px;background:var(--ink);color:#efe4cd;border-radius:8px;padding:20px;font:400 13px/1.7 "Space Mono",monospace;overflow-x:auto}
+.flow span{color:var(--sun)}
+
+.feat{display:grid;gap:0;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fffaf0}
+.f{padding:20px;border-bottom:1.5px solid var(--line)}
+.f .mono{font-size:12px;color:var(--leaf);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.f h3{font-size:19px;margin:6px 0}
+.f p{margin:0;color:var(--ink2);font-size:16px}
+
+.shots{display:grid;gap:20px;align-items:start}
+figure{margin:0}
+.frame{border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fffaf0;box-shadow:6px 6px 0 var(--ink)}
+.frame .chrome{display:flex;gap:6px;padding:8px 10px;border-bottom:2px solid var(--ink);background:var(--paper2)}
+.frame .chrome i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);display:block}
+figcaption{font:400 13px/1.4 "Space Mono",monospace;color:var(--ink2);margin-top:12px}
+.mobile-shot{max-width:300px}
+
+.samples{display:grid;gap:18px;margin-top:30px}
+.sample{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;background:#fffaf0;border:2px solid var(--ink);border-radius:8px;padding:12px}
+.sample img{width:110px;height:110px;object-fit:cover;border-radius:4px;border:1.5px solid var(--ink)}
+.sample h3{font-size:17px}
+.sample p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+
+.judges{background:var(--leaf2);background-image:none}
+.jgrid{display:grid;gap:22px}
+.checklist{list-style:none;margin:0;padding:0;background:#fffaf0;border:2px solid var(--ink);border-radius:8px}
+.checklist li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:14px 16px;border-bottom:1.5px dashed var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist .box{width:24px;height:24px;border:2px solid var(--ink);border-radius:4px;font:700 12px/20px "Space Mono",monospace;text-align:center;background:var(--sun)}
+.expect{background:var(--ink);color:var(--paper);border-radius:8px;padding:20px}
+.expect h3{color:var(--sun);margin-bottom:10px}
+.expect p{color:#e6d9bf;font-size:16px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;background:rgba(255,255,255,.07);border-radius:6px;padding:14px;font:400 13px/1.6 "Space Mono",monospace;color:#f4ecdb}
+.expect a{color:var(--sun)}
+
+.tech{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font:700 13px/1 "Space Mono",monospace;background:#fffaf0}
+.chip.alt{background:var(--sun)}
+.limits{margin-top:30px;display:grid;gap:10px;padding:0;list-style:none}
+.limits li{padding-left:26px;position:relative;color:var(--ink2)}
+.limits li::before{content:"△";position:absolute;left:0;color:var(--rust);font-weight:700}
+
+footer{background:var(--ink);color:#d9ccb2;padding:46px 0 34px;background-image:none;font-size:15px}
+footer .brand{color:var(--paper);margin-bottom:14px}
+.fgrid{display:grid;gap:26px}
+footer h4{font:700 12px/1 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--sun);margin:0 0 12px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+footer a{color:#f4ecdb}
+.fine{border-top:1px solid rgba(244,236,219,.2);margin-top:30px;padding-top:18px;font-size:13px;color:#b9ab90}
+
+@media (min-width:760px){
+  .bar nav{display:flex}
+  .pgrid{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .feat{grid-template-columns:repeat(2,1fr)}
+  .f:nth-child(odd){border-right:1.5px solid var(--line)}
+  .samples{grid-template-columns:1fr 1fr}
+  .jgrid{grid-template-columns:1.2fr 1fr}
+  .fgrid{grid-template-columns:1.4fr 1fr 1fr}
+}
+@media (min-width:1000px){
+  .hero{padding:70px 0 80px}
+  .hero-grid{grid-template-columns:1.35fr .9fr;align-items:center}
+  .steps{grid-template-columns:repeat(4,1fr)}
+  .shots{grid-template-columns:2.2fr 1fr}
+}
+@media (max-width:420px){
+  .label{font-size:11px;max-width:140px}
+  .btn{flex:1 1 calc(50% - 10px);padding:12px 10px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>AgroSense</a>
+    <nav aria-label="Sections">
+      <a href="#problem">Problem</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#judges">For judges</a>
+    </nav>
+    <a class="cta" href="https://agrosense-black.vercel.app">Open app →</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="tag">Zura Hack: Beta Edition · Social impact track</span>
+        <h1>Send a leaf photo or voice note. <em>Know what to do</em> before crop damage spreads.</h1>
+        <p class="lede">AgroSense is a crop triage agent built for the mobile web for smallholder farmers. It reads a crop photo, voice note, or short description, answers in the farmer’s language, gives practical next steps, and escalates uncertain or fast-spreading cases to an extension-officer queue.</p>
+        <div class="btns">
+          <a class="btn primary" href="https://agrosense-black.vercel.app">Open app</a>
+          <a class="btn sun" href="https://x.com/aviehub/status/2131357508404928774">▶ Demo video</a>
+          <a class="btn" href="https://github.com/Afar88/agrosense">GitHub</a>
+          <a class="btn" href="https://www.zura.com.ng/hackathon/beta-edition">Hackathon page</a>
+        </div>
+        <div class="meta">
+          <span><b>Languages:</b> English · Pidgin · Hausa · Yoruba · Igbo</span>
+          <span><b>Built:</b> 7–20 Dec 2026</span>
+        </div>
+      </div>
+      <div class="phone-stage">
+        <div class="phone"><img src="img/mobile-home.jpg" width="390" height="844" alt="AgroSense mobile home screen: Send a leaf photo or voice note. Know what to do before the damage spreads."></div>
+        <div class="label l1">Photo + voice + text evidence</div>
+        <div class="label l2">AG- case for an extension officer</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="problem" id="problem">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">The problem</span>
+        <h2>Crop losses start small.</h2>
+        <p>Many crop losses begin as a small lesion, insect colony, or yellowing pattern that a farmer cannot confidently identify.</p>
+      </div>
+      <div class="pgrid">
+        <div class="pcard"><span class="mono">Field</span><h3>Hard to name early</h3><p>A leaf spot or yellowing pattern is easy to miss or misread until it has spread.</p></div>
+        <div class="pcard"><span class="mono">Experts</span><h3>Extension officers are scarce</h3><p>Farm visits take time, and advice shared in a group chat disappears.</p></div>
+        <div class="pcard"><span class="mono">Inputs</span><h3>Wrong action costs money</h3><p>A farmer may wait too long, use the wrong input, or spray without understanding the cause.</p></div>
+      </div>
+      <p class="note">AgroSense does not replace agronomists. It gives a fast triage, states uncertainty clearly, and creates a referenceable escalation case when human review matters.</p>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">How it works</span>
+        <h2>Evidence in. Next steps out. A human in the loop.</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">01 · Capture</span><h3>Photo, voice or text</h3><p>One crop image, a voice note, a typed note, plus optional location and context.</p></div>
+        <div class="step"><span class="n">02 · Analyse</span><h3>Backend AI agent</h3><p>A Node/Express API sends the evidence to Gemini server-side, so the key never reaches the browser.</p></div>
+        <div class="step"><span class="n">03 · Answer</span><h3>In the farmer’s language</h3><p>Crop and issue, urgency, confidence, immediate actions, prevention, uncertainty and a follow-up question.</p></div>
+        <div class="step"><span class="n">04 · Escalate</span><h3>Officer queue</h3><p>One tap creates an <span class="mono">AG-</span> case with statuses new, under-review, answered and closed.</p></div>
+      </div>
+      <div class="flow" role="img" aria-label="Architecture: React/Vite app to Node/Express API to Gemini multimodal model, then Zod validation into the escalation queue">
+        React/Vite mobile web app <span>──JSON/base64 evidence──▶</span> Node/Express API <span>──server-side call──▶</span> Gemini multimodal model <span>──strict JSON──▶</span> Zod validation → shaped diagnosis → in-memory demo escalation queue
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">Features</span>
+        <h2>Built around the whole response loop.</h2>
+        <p>Not just “upload image, get disease name”.</p>
+      </div>
+      <div class="feat">
+        <div class="f"><span class="mono">Input</span><h3>Multimodal evidence</h3><p>Image, audio and text, matching how farmers actually communicate.</p></div>
+        <div class="f"><span class="mono">Language</span><h3>Local-language output</h3><p>English, Nigerian Pidgin, Hausa, Yoruba or Igbo.</p></div>
+        <div class="f"><span class="mono">Tone</span><h3>Cautious wording</h3><p>Says “possible”, “likely” or “consistent with” instead of pretending certainty.</p></div>
+        <div class="f"><span class="mono">Action</span><h3>Prioritised steps</h3><p>Immediate containment, prevention, urgency, confidence, uncertainty and one useful follow-up question.</p></div>
+        <div class="f"><span class="mono">Chemicals</span><h3>No invented doses</h3><p>It does not invent pesticide doses or tell users to mix chemicals; chemical decisions point back to labels and local expert guidance.</p></div>
+        <div class="f"><span class="mono">Continuity</span><h3>Escalation with a reference</h3><p>Each case gets an <span class="mono">AG-</span> reference so it does not vanish in a chat thread.</p></div>
+        <div class="f"><span class="mono">Connectivity</span><h3>Labelled offline fallback</h3><p>If the model or network is unavailable, it returns clearly labelled conservative offline triage instead of silence.</p></div>
+        <div class="f"><span class="mono">Abuse</span><h3>Rate limits and validation</h3><p>Public demo endpoints are rate-limited with request-size validation; production CORS is restricted to the deployed frontend.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">In the app</span>
+        <h2>Built for phones. Low-text. Task-oriented.</h2>
+        <p>Evidence, language, analyse, act.</p>
+      </div>
+      <div class="shots">
+        <figure>
+          <div class="frame"><div class="chrome"><i></i><i></i><i></i></div><img src="img/desktop-home.jpg" width="1280" height="900" loading="lazy" alt="AgroSense desktop home with a sample field check card for maize showing urgency, confidence and a queued case"></div>
+          <figcaption>Desktop · agrosense-black.vercel.app</figcaption>
+        </figure>
+        <figure class="mobile-shot">
+          <div class="frame"><img src="img/mobile-home.jpg" width="390" height="844" loading="lazy" alt="AgroSense on a 390px mobile screen"></div>
+          <figcaption>Mobile · 390px</figcaption>
+        </figure>
+      </div>
+      <div class="samples">
+        <div class="sample"><img src="img/tomato-early-blight.jpg" width="110" height="110" alt="Tomato leaf with target-shaped lesions"><div><h3>Judge demo: Tomato target spots</h3><p>Labelled sample image (Clemson University, USDA Cooperative Extension Slide Series, CC BY 3.0 US).</p></div></div>
+        <div class="sample"><img src="img/maize-field-blight.jpg" width="110" height="110" alt="Maize leaf with northern corn leaf blight"><div><h3>Judge demo: Maize leaf blight</h3><p>Labelled sample image (Chroanch, CC BY-SA 4.0, via Wikimedia Commons).</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="judges" id="judges">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">For judges</span>
+        <h2>Test it in about two minutes.</h2>
+        <p>No farm visit needed: the app ships labelled judge demo inputs.</p>
+      </div>
+      <div class="jgrid">
+        <ol class="checklist">
+          <li><span class="box">1</span><span>Open <a href="https://agrosense-black.vercel.app">agrosense-black.vercel.app</a>.</span></li>
+          <li><span class="box">2</span><span>Click <b>Run a crop check</b> or scroll to <b>Crop check</b>.</span></li>
+          <li><span class="box">3</span><span>Under <b>Judge demo inputs</b>, choose <b>Tomato target spots</b>.</span></li>
+          <li><span class="box">4</span><span>Select <b>Pidgin</b> in the language grid.</span></li>
+          <li><span class="box">5</span><span>Click <b>Analyze crop evidence</b>. Check crop/issue, urgency, confidence, immediate actions, prevention, uncertainty and the chemical note.</span></li>
+          <li><span class="box">6</span><span>Click <b>Send to extension queue</b>, then <b>Open demo queue</b>, and confirm an <span class="mono">AG-</span> case appears.</span></li>
+        </ol>
+        <div class="expect">
+          <h3>Expected result</h3>
+          <p>A cautious Pidgin tomato leaf-spot triage, with no API key exposed in the browser. If the live AI service is unavailable, the app shows clearly labelled offline fallback guidance rather than failing silently.</p>
+          <p>API health: <a href="https://agrosense-api-mfod.onrender.com/api/health">/api/health</a></p>
+          <h3 style="margin-top:18px">Run locally (Node.js 20+)</h3>
+<pre>npm ci
+(cd backend &amp;&amp; npm ci)
+(cd frontend &amp;&amp; npm ci)
+npm run build
+npm test</pre>
+          <p style="margin:12px 0 0;font-size:14px">Without a Gemini key, the backend still runs and returns labelled offline triage.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">Tech</span>
+        <h2>What it’s made of.</h2>
+      </div>
+      <div class="tech">
+        <span class="chip">React</span><span class="chip">Vite</span><span class="chip">TypeScript</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">Zod</span><span class="chip">Vitest</span><span class="chip alt">Google Gemini (multimodal)</span><span class="chip">Vercel (frontend)</span><span class="chip">Render (API)</span>
+      </div>
+      <h3 style="margin-top:34px">Known prototype limits</h3>
+      <ul class="limits">
+        <li>The escalation queue is in-memory demo storage, not a production database.</li>
+        <li>Officer authentication and organisation permissions are not implemented yet.</li>
+        <li>The model provides triage, not a certified diagnosis.</li>
+        <li>Audio quality, crop diversity and regional language quality need field testing with agronomists and farmers.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="#top"><i></i>AgroSense</a>
+        <p>A voice-and-photo crop clinic for smallholder farmers. Built for Zura Hack: Beta Edition (7–20 December 2026), Social impact track.</p>
+        <p style="font-size:13px">AgroSense is a triage prototype, not a replacement for agronomists, extension officers or pesticide labels. Sample farmer notes are fictional.</p>
+      </div>
+      <div>
+        <h4>Links</h4>
+        <ul>
+          <li><a href="https://agrosense-black.vercel.app">Live app</a></li>
+          <li><a href="https://github.com/Afar88/agrosense">GitHub repository</a></li>
+          <li><a href="https://x.com/aviehub/status/2131357508404928774">Demo video on X</a></li>
+          <li><a href="https://github.com/Afar88/agrosense/blob/main/docs/agrosense-zurahack-demo.mp4">Demo video file (MP4)</a></li>
+          <li><a href="https://www.zura.com.ng/hackathon/beta-edition">Zura Hack: Beta Edition</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Credits</h4>
+        <ul>
+          <li>Google Gemini for multimodal analysis</li>
+          <li>ElevenLabs for the demo voiceover</li>
+          <li>Devin (Cognition AI) assisted with implementation, testing, video capture and docs</li>
+          <li>Open source: React, Vite, Express, Zod, TypeScript, Vitest</li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine">Demo images: “Alternaria solani – leaf lesions”, Clemson University, USDA Cooperative Extension Slide Series, <a href="https://commons.wikimedia.org/wiki/File:Alternaria_solani_-_leaf_lesions.jpg">CC BY 3.0 US</a>; “Northern corn leaf blight”, Chroanch, <a href="https://commons.wikimedia.org/wiki/File:Northern_corn_leaf_blight.JPG">CC BY-SA 4.0</a>, via Wikimedia Commons. Built by Avie (@aviehub).</p>
+  </div>
+</footer>
+</body>
+</html>
