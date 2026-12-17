@@ -1,0 +1,16 @@
+name: Keep backend warm
+
+# The Render free-tier backend spins down after ~15 minutes idle and takes
+# up to a minute to wake, which used to surface as "offline demo guidance"
+# for first-time visitors. Ping the health endpoint on a schedule so the
+# service stays warm. The frontend also retries failed requests with backoff.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -sf -m 60 https://agrosense-api-mfod.onrender.com/api/health

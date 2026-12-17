@@ -21,8 +21,30 @@ async function parseResponse<T>(response: Response): Promise<T> {
   return body as T;
 }
 
+// The free-tier backend sleeps when idle and can take ~60s to wake. Retry
+// network failures and gateway errors with backoff so the first request after
+// idle still succeeds instead of falling back to offline guidance.
+const RETRY_DELAYS_MS = [2000, 5000, 10000, 15000, 20000, 20000];
+
+async function fetchWithRetry(input: string, init?: RequestInit): Promise<Response> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt - 1]));
+    }
+    try {
+      const response = await fetch(input, init);
+      if (![502, 503, 504].includes(response.status)) return response;
+      lastError = new Error(`Request failed (${response.status})`);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Request failed');
+}
+
 export async function analyze(payload: AnalyzePayload): Promise<Diagnosis> {
-  const response = await fetch(`${API_BASE}/api/analyze`, {
+  const response = await fetchWithRetry(`${API_BASE}/api/analyze`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(payload)
@@ -32,7 +54,7 @@ export async function analyze(payload: AnalyzePayload): Promise<Diagnosis> {
 }
 
 export async function saveCase(payload: { diagnosis: Diagnosis; language: Language; location?: string; farmerNote?: string }): Promise<AgroCase> {
-  const response = await fetch(`${API_BASE}/api/cases`, {
+  const response = await fetchWithRetry(`${API_BASE}/api/cases`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(payload)
@@ -42,13 +64,13 @@ export async function saveCase(payload: { diagnosis: Diagnosis; language: Langua
 }
 
 export async function listCases(): Promise<AgroCase[]> {
-  const response = await fetch(`${API_BASE}/api/officer/cases`);
+  const response = await fetchWithRetry(`${API_BASE}/api/officer/cases`);
   const body = await parseResponse<{ cases: AgroCase[] }>(response);
   return body.cases;
 }
 
 export async function updateCaseStatus(id: string, status: CaseStatus): Promise<void> {
-  const response = await fetch(`${API_BASE}/api/officer/cases/${id}/status`, {
+  const response = await fetchWithRetry(`${API_BASE}/api/officer/cases/${id}/status`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ status })
