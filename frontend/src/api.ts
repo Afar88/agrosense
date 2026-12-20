@@ -1,6 +1,9 @@
 import type { AgroCase, CaseStatus, Diagnosis, Language } from './types';
 
-const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+// Default to the production API so a missing build-time env can never
+// silently degrade the live app to offline mode again. VITE_API_URL still
+// overrides for local dev.
+const API_BASE = (import.meta.env.VITE_API_URL ?? 'https://agrosense-api-mfod.onrender.com').replace(/\/$/, '');
 
 export interface MediaPayload {
   mimeType: string;
