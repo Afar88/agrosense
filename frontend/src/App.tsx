@@ -221,6 +221,10 @@ export default function App() {
             <div className="proof-strip" aria-label="Product qualities">
               <span>Voice + photo</span><span>Pidgin, Hausa, Yoruba, Igbo</span><span>Offline-safe fallback</span>
             </div>
+            <div className="stat-strip" aria-label="Why this matters in Nigeria">
+              <div><strong>1 : 5,000–10,000</strong><span>extension agents to farm families in Nigeria — most farmers never see one in time</span></div>
+              <div><strong>30–40%</strong><span>of food produced in Nigeria is lost in the supply chain each year</span></div>
+            </div>
           </div>
           <div className="phone-card" aria-label="Example AgroSense result">
             <div className="phone-top"></div>
@@ -241,6 +245,7 @@ export default function App() {
         <div>
           <p className="eyebrow">Why it matters</p>
           <h2>Crop loss often starts as a small leaf problem nobody can identify in time.</h2>
+          <p className="problem-lede">A farmer notices yellowing spreading across her cassava. The nearest agronomist covers thousands of other farmers and will not come this week — or this month. So she guesses, or sprays the wrong chemical, and loses income she cannot insure. The knowledge exists. It simply cannot reach her in time.</p>
         </div>
         <div className="impact-grid">
           <article><strong>Low-cost first step</strong><span>Farmers can act before a disease or pest moves across the field.</span></article>

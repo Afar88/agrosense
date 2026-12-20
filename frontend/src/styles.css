@@ -152,3 +152,10 @@ footer { padding: 28px clamp(18px, 5vw, 72px); color: var(--muted); background: 
   .section-pad { padding-top: 62px; padding-bottom: 62px; }
   h1 { font-size: clamp(3rem, 16vw, 4.6rem); }
 }
+
+.stat-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 26px; }
+.stat-strip > div { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 16px; }
+.stat-strip strong { display: block; font-size: 1.35rem; color: #ffd76a; letter-spacing: -0.5px; }
+.stat-strip span { font-size: 0.82rem; color: rgba(255,255,255,0.65); line-height: 1.4; display: block; margin-top: 4px; }
+.problem-lede { color: rgba(255,255,255,0.7); margin-top: 14px; max-width: 620px; line-height: 1.65; }
+@media (max-width: 640px) { .stat-strip { grid-template-columns: 1fr; } }
