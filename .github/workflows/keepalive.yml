@@ -14,3 +14,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: curl -sf -m 60 https://agrosense-api-mfod.onrender.com/api/health
+      - run: curl -sf -m 30 https://oddsmith-jsx3.onrender.com/healthz || true
