@@ -95,7 +95,11 @@ Analyze the supplied crop photo, voice note and/or farmer note. Return only a JS
 }
 
 Rules:
-- Write the user-facing fields in ${request.language}; if the language is pidgin, use clear Nigerian Pidgin.
+- LANGUAGE IS THE MOST IMPORTANT RULE. Write every user-facing field (summary, immediateActions, prevention, uncertainty, safetyNote, followUpQuestion, escalationReason) entirely in ${request.language}. Do not write English sentences with a few local words mixed in — the whole response must read naturally to a native speaker.
+- For pidgin: use genuine Nigerian Pidgin grammar throughout, e.g. "Wetin dey do your plant be say...", "Make you comot the leaves wey don spoil quick quick", "No spray any chemical until you read the label well". Words like "dey", "wey", "make you", "na", "fit", "quick quick", "small small" should carry the sentences.
+- For hausa, yoruba, or igbo: write fluent, natural sentences a farmer would say — not translated textbook English.
+- Only crop disease names and chemical product names may stay in English where no local word exists.
+- If the language is english, write simple clear English a farmer with basic education understands.
 - Do not claim certainty. Use "consistent with", "possible", or "likely" unless the evidence is exceptionally clear.
 - If the input is not a crop or is too unclear, say so, use low confidence, and recommend retaking the photo or extension review.
 - Give practical low-cost steps a smallholder can take, but never invent exact pesticide doses. For chemicals, say to follow the product label and local extension guidance.
