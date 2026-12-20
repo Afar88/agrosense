@@ -16,7 +16,9 @@ AgroSense is a voice-and-photo crop clinic that gives smallholder farmers local-
 
 ## Problem
 
-Crop loss often begins as a small leaf lesion, insect colony, or yellowing pattern. Many smallholder farmers cannot identify the cause early enough, extension officers are scarce, and informal advice disappears in chat threads. Waiting, guessing, or spraying the wrong chemical can cost income and create safety risks.
+A farmer in rural Nigeria notices yellowing spreading across her cassava leaves. The nearest trained agronomist covers thousands of other farmers — government figures put the ratio at roughly **one extension agent per 5,000 to 10,000 farm families** (FMARD estimates, G-FRAS/DLEC Nigeria assessment). She will not see one this week, probably not this month. So she guesses, or asks in a WhatsApp group where the answer disappears in chat noise, or sprays the wrong chemical — and loses income she cannot insure.
+
+The stakes are national: **30–40% of the food Nigeria produces is lost** in the supply chain every year (AGRA, December 2024). Crop loss often begins as exactly that small lesion, insect colony, or yellowing pattern — treatable in week one, fatal by week four. The bottleneck is not knowledge. It is that expert attention cannot physically reach the farmer in time.
 
 ## Solution
 
@@ -34,9 +36,13 @@ It supports English, Nigerian Pidgin, Hausa, Yoruba, and Igbo. If the AI service
 
 ## Impact
 
-The first beneficiaries are smallholder farmers and extension officers working with limited connectivity and limited time. The impact path is earlier detection, fewer wrong treatments, better prioritization of expert attention, and less crop loss. The product is not a replacement for agronomists; it makes their limited time more visible and better allocated.
+The first beneficiaries are the tens of millions of smallholder farmers whom the extension system structurally cannot reach — and the roughly 7,000 extension officers themselves, whose scarce time AgroSense makes visible and better allocated rather than pretending to replace them.
+
+The impact path is concrete: earlier detection in the treatable window, fewer wrong-chemical treatments, expert attention triaged to the cases that truly need it, less crop loss. Every uncertain case escalates into a referenceable officer queue — so the AI's limits become the human system's worklist. The product is honest about what it is: first-response triage that multiplies the reach of real agronomists, in the farmer's own language, on the phone they already carry.
 
 ## Execution
+
+Not a mockup: a live, deployed, multi-language system already surviving real failure modes — when the AI service or network is down, it returns clearly-labelled conservative guidance instead of fake confidence, because a wrong confident answer costs a farmer real money.
 
 - Live mobile-first web app.
 - Backend multimodal AI integration with server-side key isolation.
@@ -61,6 +67,8 @@ The interface is mobile-first, low-text, and task-oriented: evidence, language, 
 - Production API CORS is restricted to the deployed frontend origin rather than wildcard access.
 
 ## Pitch / demo
+
+The story in one line: **the agronomist cannot reach the farmer in time — so the triage reaches the farmer first, and the agronomist sees the queue.**
 
 The 61-second demo video is `docs/agrosense-zurahack-demo.mp4`; the transcript and caption source are in `docs/DEMO_SCRIPT.md`. Public demo post: https://x.com/aviehub/status/2131357508404928774. The project was submitted in the Zura workspace on 11 December 2026 in the Social impact track.
 
